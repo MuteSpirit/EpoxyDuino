@@ -200,15 +200,24 @@ MODULE_EXPANSION_C = $(wildcard $(module)/*.c) \
 	$(wildcard $(module)/src/*/*/*/*.c)
 MODULE_SRCS_CPP += $(foreach module,$(EPOXY_MODULES),$(MODULE_EXPANSION_CPP))
 MODULE_SRCS_C += $(foreach module,$(EPOXY_MODULES),$(MODULE_EXPANSION_C))
-# 3) Collect the source files in the application directory, also 3 levels down.
-APP_SRCS_CPP += $(wildcard *.cpp) \
+# 3) Collect the source files in the application directory, also 3 levels down:
+#      APP_SRCS_CPP - for C++ files
+#      APP_SRCS_C - for C files
+#    If any of two variables above has been already defined then it'll be used as-is.
+#    That allows projects depend on EpoxyDuino strictly define source files to use.
+ifeq ($(APP_SRCS_CPP),)
+APP_SRCS_CPP = $(wildcard *.cpp) \
 	$(wildcard */*.cpp) \
 	$(wildcard */*/*.cpp) \
 	$(wildcard */*/*/*.cpp)
-APP_SRCS_C += $(wildcard *.c) \
+endif
+
+ifeq ($(APP_SRCS_C),)
+APP_SRCS_C = $(wildcard *.c) \
 	$(wildcard */*.c) \
 	$(wildcard */*/*.c) \
 	$(wildcard */*/*/*.c)
+endif
 
 # Generate the list of object files from the *.cpp, *.c, and *.ino files.
 OBJS += $(EPOXY_SRCS:%.cpp=%.o)
@@ -216,7 +225,7 @@ OBJS += $(MODULE_SRCS_CPP:%.cpp=%.o)
 OBJS += $(MODULE_SRCS_C:%.c=%.o)
 OBJS += $(APP_SRCS_CPP:%.cpp=%.o)
 OBJS += $(APP_SRCS_C:%.c=%.o)
-OBJS +=$(APP_NAME).o
+OBJS += $(APP_NAME).o
 
 # Finally the rule to generate the *.out binary file for the application.
 $(APP_NAME).out: $(OBJS)
