@@ -101,7 +101,13 @@ public:
   // Write to the SPI bus (MOSI pin) and also receive (MISO pin)
   inline static uint8_t transfer(uint8_t /*data*/) { return 0; }
   inline static uint16_t transfer16(uint16_t /*data*/) { return 0; }
+  inline static uint32_t transfer32(uint32_t /*data*/) { return 0; }
   inline static void transfer(void * /*buf*/, size_t /*count*/) { }
+  inline static void transferBytes(const uint8_t * /*data*/, uint8_t * /*out*/, uint32_t /*size*/) { };
+  inline static void writeBytes(const uint8_t * /*data*/, uint32_t /*size*/) { };
+  inline static void write(uint8_t /*data*/) { };
+  inline static void write16(uint16_t /*data*/) { };
+  inline static void write32(uint32_t /*data*/) { };
   // After performing a group of transfers and releasing the chip select
   // signal, this function allows others to access the SPI bus
   inline static void endTransaction(void) { }
